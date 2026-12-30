@@ -803,6 +803,29 @@ def select_quote(
     return chooser.choice(candidates)
 
 
+def select_all_quotes(
+    quotes_by_language: Mapping[str, Sequence[Quote]],
+    language: Optional[str] = None,
+) -> List[Quote]:
+    """Return every quote in the database, optionally restricted by language."""
+    if not quotes_by_language:
+        raise ValueError("Cannot select quotes from an empty database.")
+
+    if language is not None:
+        lookup = {k.casefold(): k for k in quotes_by_language}
+        resolved = lookup.get(language.strip().casefold())
+        if resolved is None:
+            available = ", ".join(sorted(quotes_by_language))
+            raise ValueError(f"Unknown language '{language}'. Available: {available}")
+        return list(quotes_by_language[resolved])
+
+    return [
+        quote
+        for candidates in quotes_by_language.values()
+        for quote in candidates
+    ]
+
+
 def select_quotes_batch(
     quotes_by_language: Mapping[str, Sequence[Quote]],
     count: int = DEFAULT_QUOTE_COUNT,
@@ -1231,7 +1254,7 @@ def generate_quote_svg(
     seed: Optional[int] = None,
     font_cache_dir: Path = DEFAULT_FONT_CACHE_DIR,
     embed_fonts: bool = True,
-    count: int = DEFAULT_QUOTE_COUNT,
+    count: Optional[int] = None,
     interval_seconds: float = DEFAULT_INTERVAL_SECONDS,
 ) -> List[Quote]:
     """End-to-end helper: load quotes, select batch, render SVG, and save."""
@@ -1245,7 +1268,11 @@ def generate_quote_svg(
     )
 
     rng = random.Random(seed) if seed is not None else None
-    if count == 1:
+    if count is None:
+        selected = select_all_quotes(quotes_by_language, language=language)
+    elif count < 1:
+        raise ValueError("Quote count must be at least 1.")
+    elif count == 1:
         selected = [select_quote(quotes_by_language, language=language, rng=rng)]
     else:
         selected = select_quotes_batch(quotes_by_language, count=count, language=language, rng=rng)
@@ -1318,8 +1345,8 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--count",
         type=int,
-        default=DEFAULT_QUOTE_COUNT,
-        help=f"Number of quotes to cycle inside the SVG (default: {DEFAULT_QUOTE_COUNT}; use 1 for static).",
+        default=None,
+        help="Number of quotes to cycle; omit to use every quote in the JSON (use 1 for static).",
     )
     parser.add_argument(
         "--interval",

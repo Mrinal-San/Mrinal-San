@@ -38,7 +38,7 @@ jobs:
           key: google-fonts-v1-lora-tiro-yuji-notoserifgujarati
 
       - name: Generate quote SVG
-        run: python quote_generator.py --quotes quotes.json --output quote.svg --count 6 --interval 70
+        run: python quote_generator.py --quotes quotes.json --output quote.svg --interval 70
 
       - name: Validate generated SVG XML
         run: |
