@@ -2,7 +2,6 @@
 
 ---
 
-## Quote of the Moment
 <div align="centre">
 
 <img src="./quote.svg" alt="Random quote" />
