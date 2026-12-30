@@ -1,9 +1,10 @@
-<div align="center">
+<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Oswald&weight=500&size=25&duration=2500&pause=1000&color=F3D400&background=FF000000&width=435&lines=Data+Engineering+Enthusiast+;Python+Developer;Gen-Z+Vibe+Coder" alt="Typing SVG" /></a>
 
-<img src="https://readme-typing-svg.demolab.com?font=Oswald&size=25&duration=2500&pause=1000&color=F3D400&center=true&vCenter=true&width=500&lines=Data+Engineer+Enthusiast;ML+Enthusiast;Full+Stack+Developer;Gen+Z+Vibe+Coder" alt="Data Engineer Enthusiast, ML Enthusiast, Full Stack Developer, Gen Z Vibe Coder" />
+---
 
-<br />
- 
+## Quote of the Moment
+<div align="centre">
+
 <img src="./quote.svg" alt="Random quote" />
 
 </div>
