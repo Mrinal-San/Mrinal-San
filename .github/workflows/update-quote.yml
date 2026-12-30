@@ -1,0 +1,81 @@
+name: Update Quote SVG
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-quote-svg
+  cancel-in-progress: false
+
+jobs:
+  update-quote:
+    name: Generate and commit random quote SVG
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Cache downloaded Google Fonts
+        uses: actions/cache@v4
+        with:
+          path: .font_cache
+          key: google-fonts-v1-lora-tiro-yuji-notoserifgujarati
+
+      - name: Generate quote SVG
+        run: python quote_generator.py --quotes quotes.json --output quote.svg --count 6 --interval 70
+
+      - name: Validate generated SVG XML
+        run: |
+          python - <<'EOF'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          svg_path = Path("quote.svg")
+          if not svg_path.exists():
+              raise SystemExit("quote.svg was not created")
+
+          content = svg_path.read_text(encoding="utf-8")
+          root = ET.fromstring(content)
+          if not root.tag.endswith("svg"):
+              raise SystemExit(f"Unexpected root element: {root.tag}")
+
+          print(f"SVG validated successfully ({len(content)} chars).")
+          EOF
+
+      - name: Commit and push updated quote
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -z "$(git status --porcelain -- quote.svg)" ]; then
+            echo "No change detected in quote.svg. Skipping commit."
+            echo "### Quote Unchanged" >> "$GITHUB_STEP_SUMMARY"
+            echo "Generated SVG matched the current \`quote.svg\`; skipped commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git add quote.svg
+          git commit -m "chore: update random quote SVG"
+
+          # Rebase cleanly if another commit landed while the workflow was running.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+          echo "### Quote Updated" >> "$GITHUB_STEP_SUMMARY"
+          echo "Successfully committed and pushed an updated \`quote.svg\`." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,6 @@
+# Cached Google Fonts (downloaded on demand, subsetted into quote.svg)
+.font_cache/
+
+# Python bytecode
+__pycache__/
+*.py[cod]

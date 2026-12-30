@@ -1,0 +1,7 @@
+# Dynamic Multilingual Quote Generator
+#
+# fonttools + brotli are used to subset Google Fonts (OFL-1.1) into tiny
+# base64 WOFF2 data URIs embedded directly inside quote.svg so custom
+# typography renders reliably inside GitHub READMEs.
+fonttools>=4.50.0
+brotli>=1.1.0
